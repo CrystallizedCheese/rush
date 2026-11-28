@@ -6,6 +6,5 @@ edition = "2024"
 [dependencies]
 anyhow = "1.0.104"
 nix = { version = "0.32.0", features = [ "term", "process" ] }
-tokio = "1.54.1"
 unicode-segmentation = "1.13.3"
 unicode-width = "0.2.3"

@@ -1,25 +1,42 @@
-use std::{env, io::{self, ErrorKind, Write}, process::ExitCode};
+use std::{env, io::{self, ErrorKind, Write}, process::ExitCode, str::FromStr};
 
 use crate::history::read_history_file;
 
+#[derive(Debug, PartialEq, Eq)]
+enum Command {
+    Exit,
+    Cd,
+    Pwd,
+    Export,
+    Env,
+    Set,
+    Unset,
+    Type,
+    History,
+    Help,
+}
+impl FromStr for Command {
+    type Err = ();
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "exit" => Ok(Self::Exit),
+            "cd" => Ok(Self::Cd),
+            "pwd" => Ok(Self::Pwd),
+            "export" => Ok(Self::Export),
+            "env" => Ok(Self::Env),
+            "set" => Ok(Self::Set),
+            "unset" => Ok(Self::Unset),
+            "type" => Ok(Self::Type),
+            "history" => Ok(Self::History),
+            "help" => Ok(Self::Help),
+            _ => Err(())
+        }
+    }
+}
+
 pub fn execute_command(args: Vec<String>) -> ExitCode {
-    match args[0].as_str() {
-        "exit" => {
-            std::process::exit(0);
-        },
-        "cd" => return execute_cd(args),
-        "pwd" => return execute_pwd(args),
-        "export" => return execute_export(args),
-        "env" => return execute_env(args),
-        "set" => return execute_set(args),
-        "unset" => return execute_unset(args),
-        "type" => return execute_type(args),
-        "history" => return execute_history(args),
-        "help" => {
-            println!("Rush is a simple rust shell!");
-            return ExitCode::SUCCESS;
-        },
-        _ => {}
+    if let Ok(cmd) = Command::from_str(args[0].as_str()) {
+        return execute_builtin_command(cmd, args);
     }
 
     let mut cmd = std::process::Command::new(args[0].clone());
@@ -38,6 +55,24 @@ pub fn execute_command(args: Vec<String>) -> ExitCode {
         return ExitCode::FAILURE;
     }
     ExitCode::SUCCESS
+}
+fn execute_builtin_command(cmd: Command, args: Vec<String>) -> ExitCode {
+    match cmd {
+        Command::Exit => std::process::exit(0),
+        Command::Cd => execute_cd(args),
+        Command::Pwd => execute_pwd(args),
+        Command::Export => execute_export(args),
+        Command::Env => execute_env(args),
+        Command::Set => execute_set(args),
+        Command::Unset => execute_unset(args),
+        Command::Type => execute_type(args),
+        Command::History => execute_history(args),
+        Command::Help => execute_help(args),
+    }
+}
+fn execute_help(_args: Vec<String>) -> ExitCode {
+    println!("Rush is a simple rust shell!");
+    return ExitCode::SUCCESS;
 }
 fn execute_type(args: Vec<String>) -> ExitCode {
     if args.len() != 2 {
@@ -62,7 +97,7 @@ fn execute_type(args: Vec<String>) -> ExitCode {
 
     return ExitCode::SUCCESS;
 }
-fn execute_history(args: Vec<String>) -> ExitCode {
+fn execute_history(_args: Vec<String>) -> ExitCode {
     let lines = read_history_file();
     print!("{lines}");
 
