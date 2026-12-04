@@ -43,8 +43,7 @@ pub fn tokenize(line: &String) -> (Vec<String>, bool) {
             (QuoteMode::Single, "\'") => {
                 quote = QuoteMode::None;
                 arg_started = false;
-                args.push(new.clone());
-                new.clear();
+                args.push(std::mem::take(&mut new));
             }
             (QuoteMode::Double, "\'") => {
                 if var_started {
@@ -77,8 +76,7 @@ pub fn tokenize(line: &String) -> (Vec<String>, bool) {
                     }
                 }
                 arg_started = false;
-                args.push(new.clone());
-                new.clear();
+                args.push(std::mem::take(&mut new));
             }
             (QuoteMode::None, "$") => {
                 var_started = true;
@@ -130,8 +128,7 @@ pub fn tokenize(line: &String) -> (Vec<String>, bool) {
                     }
                 }
                 arg_started = false;
-                args.push(new.clone());
-                new.clear();
+                args.push(std::mem::take(&mut new));
             }
             (QuoteMode::Double, " ") => {
                 if var_started {

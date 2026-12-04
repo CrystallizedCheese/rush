@@ -1,6 +1,6 @@
 use std::{io::{self, Read, Write, stdin}, os::fd::AsFd, process::ExitCode};
 
-use crate::{arguments::tokenize, editor::Editor, history::add_to_history_file};
+use crate::{arguments::tokenize, command::execute_command, editor::Editor, history::add_to_history_file};
 mod command;
 mod editor;
 mod arguments;
@@ -64,6 +64,11 @@ fn rush_read_characters() -> (Vec<String>, String) {
                     "\x04" => {
                         std::process::exit(0);
                     }
+                    // clear / Ctrl+L
+                    "\x0c" => {
+                        _ = execute_command(vec!["clear".to_string()]);
+                    }
+
                     // Send to background / Ctrl+Z
                     "\x1a" => {
                         // send_current_job_to_background();

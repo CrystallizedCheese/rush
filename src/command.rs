@@ -39,7 +39,7 @@ pub fn execute_command(args: Vec<String>) -> ExitCode {
         return execute_builtin_command(cmd, args);
     }
 
-    let mut cmd = std::process::Command::new(args[0].clone());
+    let mut cmd = std::process::Command::new(&args[0]);
     if args.len() > 1 {
         cmd.args(args[1..args.len()].iter());
     }
@@ -50,7 +50,7 @@ pub fn execute_command(args: Vec<String>) -> ExitCode {
         let _ = child.wait();
         // println!("Command was executed successfully!");
     } else {
-        let unknown_command = args[0].clone();
+        let unknown_command = &args[0];
         println!("rush: Unknown command: {unknown_command:x?}");
         return ExitCode::FAILURE;
     }
@@ -143,12 +143,12 @@ fn execute_set(args: Vec<String>) -> ExitCode {
     }
     if args.len() == 2 {
         unsafe {
-            env::set_var(args[1].clone(), "");
+            env::set_var(&args[1], "");
         }
         return ExitCode::SUCCESS;
     }
     unsafe {
-        env::set_var(args[1].clone(), args[2].clone()) 
+        env::set_var(&args[1], &args[2]) 
     };
 
     return ExitCode::SUCCESS;
@@ -165,7 +165,7 @@ fn execute_unset(args: Vec<String>) -> ExitCode {
         }
     }
     unsafe {
-        env::remove_var(args[1].clone());
+        env::remove_var(&args[1]);
     }
 
     return ExitCode::SUCCESS;
@@ -196,8 +196,8 @@ fn execute_cd(args: Vec<String>) -> ExitCode {
         println!("rush: cd must take one argument only");
         return  ExitCode::FAILURE;
     }
-    let path = args[1].clone();
-    match std::env::set_current_dir(path.clone()) {
+    let path = &args[1];
+    match std::env::set_current_dir(path) {
         Ok(_) => return ExitCode::SUCCESS,
         Err(err) => match err.kind() {
             ErrorKind::NotFound => {
